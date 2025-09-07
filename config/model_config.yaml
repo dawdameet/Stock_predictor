@@ -1,0 +1,86 @@
+# Model Configuration for Multi-Modal Stock Prediction System
+
+# Chart Prediction Model Configuration
+chart_model:
+  architecture: "transformer"  # options: lstm, gru, transformer
+  sequence_length: 60
+  hidden_size: 128
+  num_layers: 4
+  dropout: 0.2
+  attention_heads: 8
+  features:
+    - open
+    - high
+    - low
+    - close
+    - volume
+    - rsi
+    - macd
+    - bollinger_bands
+  prediction_horizon: 5  # minutes
+
+# Sentiment Model Configuration
+sentiment_model:
+  model_name: "ProsusAI/finbert"
+  max_length: 512
+  batch_size: 16
+  news_window: 60  # minutes
+  sentiment_features:
+    - headline_sentiment
+    - article_sentiment
+    - sentiment_score
+    - news_volume
+
+# Quant/HFT Model Configuration
+quant_model:
+  architecture: "neural_hawkes"  # options: neural_hawkes, survival_model, mlp
+  order_book_levels: 10
+  features:
+    - bid_ask_spread
+    - order_imbalance
+    - market_depth
+    - trade_intensity
+    - volume_profile
+  time_resolution: 1  # seconds
+
+# Fusion Layer Configuration
+fusion:
+  method: "late_fusion"  # options: late_fusion, attention_fusion, mixture_of_experts
+  meta_learner: "xgboost"  # options: mlp, xgboost, random_forest
+  specialist_weights:
+    chart: 0.4
+    sentiment: 0.3
+    quant: 0.3
+  confidence_threshold: 0.7
+
+# Training Configuration
+training:
+  batch_size: 32
+  learning_rate: 0.001
+  epochs: 100
+  validation_split: 0.2
+  early_stopping_patience: 10
+  optimizer: "adam"
+  loss_function: "mse"
+  metrics:
+    - accuracy
+    - precision
+    - recall
+    - f1_score
+    - sharpe_ratio
+
+# Data Configuration
+data:
+  symbols:
+    - AAPL
+    - GOOGL
+    - MSFT
+    - TSLA
+    - NVDA
+  timeframes:
+    - 1min
+    - 5min
+    - 15min
+    - 1h
+  lookback_days: 30
+  train_test_split: 0.8
